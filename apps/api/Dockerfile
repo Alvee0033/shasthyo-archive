@@ -8,7 +8,7 @@ COPY prisma ./prisma
 RUN npx prisma generate
 
 COPY . .
-RUN npm run build
+RUN rm -f tsconfig.tsbuildinfo && npm run build
 
 FROM node:20-alpine AS runner
 WORKDIR /app
