@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-shasthyo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shasthyo_secure_pass_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-shasthyoarchive}
+    volumes:
+      - shasthyo_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-shasthyo} -d ${POSTGRES_DB:-shasthyoarchive}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-shasthyo}:${POSTGRES_PASSWORD:-shasthyo_secure_pass_2026}@postgres:5432/${POSTGRES_DB:-shasthyoarchive}?schema=public
+      JWT_SECRET: ${JWT_SECRET:-shasthyo_prod_jwt_secret_change_me_2026}
+      SERVICE_FQDN_API: https://api-shasthyo.169.40.116.97.sslip.io
+    expose:
+      - "4000"
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: https://api-shasthyo.169.40.116.97.sslip.io/api
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      NEXT_PUBLIC_API_URL: https://api-shasthyo.169.40.116.97.sslip.io/api
+      SERVICE_FQDN_WEB: https://shasthyo.169.40.116.97.sslip.io
+    expose:
+      - "3000"
+
+volumes:
+  shasthyo_pgdata:
