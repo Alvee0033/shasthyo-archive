@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import {
   Activity,
   AlertTriangle,
@@ -22,7 +23,7 @@ import {
   Sparkles,
   Stethoscope,
 } from "lucide-react";
-import { AnatomyViewer, type LayerId } from "@/components/AnatomyViewer";
+import type { RealLayerId } from "@/components/AnatomyViewer3D";
 import { DoctorsView } from "@/components/DoctorsView";
 import { MessagesView } from "@/components/MessagesView";
 import { MyProfileView, SettingsView } from "@/components/ProfileSettingsViews";
@@ -38,6 +39,18 @@ import {
   type NavTab,
   type RegionBiomarker,
 } from "@/data/mockHealthData";
+
+const AnatomyViewer3D = dynamic(
+  () => import("@/components/AnatomyViewer3D").then((m) => m.AnatomyViewer3D),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[420px] w-full items-center justify-center rounded-[28px] lg:h-[640px]">
+        <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#9D7BFF] border-t-transparent" />
+      </div>
+    ),
+  }
+);
 
 export interface SecondaryViewsProps {
   activeTab: Exclude<NavTab, "Test result">;
@@ -71,12 +84,13 @@ function DashboardOverview({
   const [previewOrgan, setPreviewOrgan] = useState<BodyRegionId>("heart");
   const [radiusKm, setRadiusKm] = useState<number>(3);
   const [shareCopied, setShareCopied] = useState(false);
-  const [dashLayers, setDashLayers] = useState<Record<LayerId, boolean>>({
-    muscular: true,
-    cardiovascular: true,
-    nervous: true,
-    skeletal: true,
-    digestive: true,
+  const [dashLayers, setDashLayers] = useState<Record<RealLayerId, boolean>>({
+    muscles: true,
+    organs: true,
+    vessels: true,
+    skeleton: true,
+    nerves: true,
+    skin: true,
     hotspots: true,
   });
 
@@ -119,7 +133,7 @@ function DashboardOverview({
   return (
     <div className="grid grid-cols-1 items-start gap-3.5 sm:gap-4 lg:grid-cols-12">
       <section className="relative order-2 lg:order-1 lg:col-span-4">
-        <AnatomyViewer
+        <AnatomyViewer3D
           sex={sex}
           onSexChange={(s) => onSexChange?.(s)}
           activeRegion={previewOrgan}
@@ -133,7 +147,7 @@ function DashboardOverview({
         <div className="liquid-glass mt-3 flex items-center justify-between gap-3 rounded-[22px] p-3.5 sm:rounded-[24px] sm:p-4">
           <div className="min-w-0">
             <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#7C3AED]">
-              2D Anatomy · {activePreview.label}
+              3D Focus · {activePreview.label}
             </p>
             <p className="truncate text-[13px] font-semibold text-[#141519] sm:text-[13.5px]">
               {activePreview.biomarker}: {activePreview.value} {activePreview.unit}

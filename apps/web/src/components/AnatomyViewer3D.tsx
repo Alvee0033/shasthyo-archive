@@ -224,6 +224,7 @@ function LoadedOpenAnatomyModel({ sex, layers, selectedMeshName, onSelectMesh }:
 
   const clonedScene = useMemo(() => {
     const clone = gltf.scene.clone(true);
+    const materialCache = new Map<string, THREE.MeshStandardMaterial>();
 
     clone.traverse((obj) => {
       if (!(obj instanceof THREE.Mesh)) return;
@@ -251,26 +252,29 @@ function LoadedOpenAnatomyModel({ sex, layers, selectedMeshName, onSelectMesh }:
           : '#DC7F73';
 
       const hexColor = meta?.color ?? fallbackColor;
-
-      if (sys === 'skin') {
-        // Render skin last as an ultra-clean translucent glass silhouette when all 7 layers are active
-        obj.renderOrder = 8;
-        obj.material = new THREE.MeshStandardMaterial({
-          color: new THREE.Color('#F3DDD0'),
-          roughness: 0.38,
-          metalness: 0.02,
-          transparent: true,
-          opacity: 0.085,
-          depthWrite: false,
-        });
-      } else {
-        obj.renderOrder = sys === 'muscles' ? 4 : 2;
-        obj.material = new THREE.MeshStandardMaterial({
-          color: new THREE.Color(hexColor),
-          roughness: sys === 'skeleton' ? 0.48 : sys === 'vessels' ? 0.34 : sys === 'organs' ? 0.42 : 0.56,
-          metalness: 0.05,
-        });
+      const matKey = `${sys}:${hexColor}`;
+      let mat = materialCache.get(matKey);
+      if (!mat) {
+        if (sys === 'skin') {
+          mat = new THREE.MeshStandardMaterial({
+            color: new THREE.Color('#F3DDD0'),
+            roughness: 0.38,
+            metalness: 0.02,
+            transparent: true,
+            opacity: 0.085,
+            depthWrite: false,
+          });
+        } else {
+          mat = new THREE.MeshStandardMaterial({
+            color: new THREE.Color(hexColor),
+            roughness: sys === 'skeleton' ? 0.48 : sys === 'vessels' ? 0.34 : sys === 'organs' ? 0.42 : 0.56,
+            metalness: 0.05,
+          });
+        }
+        materialCache.set(matKey, mat);
       }
+      obj.renderOrder = sys === 'skin' ? 8 : sys === 'muscles' ? 4 : 2;
+      obj.material = mat;
     });
 
     return clone;
@@ -545,13 +549,6 @@ export function AnatomyViewer3D({
           'radial-gradient(ellipse 68% 66% at 50% 46%, rgba(255,255,255,0.92) 0%, rgba(242,244,248,0.68) 46%, rgba(236,238,243,0) 82%)',
       }}
     >
-      {/* Instant Visual Preview while WebGL GLB hydrates */}
-      <img
-        src={sex === 'male' ? '/anatomy-male.jpg' : '/anatomy-female.jpg'}
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-contain opacity-25 mix-blend-multiply"
-      />
       <Canvas
         dpr={[1, 1.5]}
         camera={{ position: fullView.pos, fov: 35, near: 0.05, far: 30 }}
@@ -600,7 +597,7 @@ export function AnatomyViewer3D({
 
         <ContactShadows
           frames={1}
-          resolution={256}
+          resolution={128}
           position={[0, 0, 0]}
           opacity={0.28}
           scale={2.2}

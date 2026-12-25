@@ -3,6 +3,7 @@ WORKDIR /app
 
 ARG NEXT_PUBLIC_API_URL=https://api-shasthyo.169.40.116.97.sslip.io/api
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+ENV DOCKER_BUILD=1
 
 COPY package*.json ./
 RUN npm ci
