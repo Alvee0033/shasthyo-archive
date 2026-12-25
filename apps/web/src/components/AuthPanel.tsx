@@ -37,7 +37,7 @@ interface RoleConfig {
   id: RoleType;
   label: string;
   shortLabel: string;
-  subtitle: string;
+  mobileLabel: string;
   demoEmail: string;
   badge: string;
   icon: React.ComponentType<{ className?: string }>;
@@ -50,7 +50,7 @@ const ROLE_CONFIGS: RoleConfig[] = [
     id: 'PATIENT',
     label: 'Patient',
     shortLabel: 'Patient',
-    subtitle: '3D Organ Vault & Health ID',
+    mobileLabel: 'Patient',
     demoEmail: 'patient@shasthyo.com',
     badge: 'SA-8842-1904',
     icon: User,
@@ -59,7 +59,7 @@ const ROLE_CONFIGS: RoleConfig[] = [
     id: 'DOCTOR',
     label: 'Doctor',
     shortLabel: 'Doctor',
-    subtitle: '3D Inspect & Lab Orders',
+    mobileLabel: 'Doctor',
     demoEmail: 'doctor@shasthyo.com',
     badge: 'BMDC-A41920',
     icon: Stethoscope,
@@ -68,7 +68,7 @@ const ROLE_CONFIGS: RoleConfig[] = [
     id: 'PHARMACY',
     label: 'Pharmacy / Lab',
     shortLabel: 'Pharmacy',
-    subtitle: 'Rx Stock & Lab Reports',
+    mobileLabel: 'Lab / Rx',
     demoEmail: 'pharmacy@shasthyo.com',
     badge: 'DGDA-8821',
     icon: Pill,
@@ -77,7 +77,7 @@ const ROLE_CONFIGS: RoleConfig[] = [
     id: 'ADMIN',
     label: 'Admin',
     shortLabel: 'Admin',
-    subtitle: 'Directory & Audit Control',
+    mobileLabel: 'Admin',
     demoEmail: 'admin@shasthyo.com',
     badge: 'ROOT-AUDIT',
     icon: ShieldCheck,
@@ -154,7 +154,7 @@ export function AuthPanel({
       } else if (err instanceof Error) {
         setErrorMsg(
           err.message.includes('fetch')
-            ? 'Unable to reach ShasthyoArchive API (http://localhost:4000/api).'
+            ? 'Unable to reach ShasthyoArchive API.'
             : err.message
         );
       } else {
@@ -182,7 +182,7 @@ export function AuthPanel({
       if (err instanceof ApiError) {
         setErrorMsg(err.message);
       } else {
-        setErrorMsg('Unable to connect to NestJS API on port 4000.');
+        setErrorMsg('Unable to connect to ShasthyoArchive API.');
       }
     } finally {
       setDemoLoadingRole(null);
@@ -193,39 +193,38 @@ export function AuthPanel({
     ROLE_CONFIGS.find((item) => item.id === selectedRole) ?? ROLE_CONFIGS[0];
 
   const cardBody = (
-    <div
-      className="relative w-full max-w-[940px] overflow-hidden rounded-[28px] border border-white/85 bg-white/45 p-4 shadow-[0_24px_64px_rgba(20,21,25,0.12),inset_0_1px_1px_rgba(255,255,255,0.95)] backdrop-blur-3xl sm:rounded-[34px] sm:p-7"
-    >
-      {/* Top Bar */}
-      <div className="relative flex flex-col gap-3 border-b border-white/70 pb-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/80 bg-white/75 text-[#7C3AED] shadow-card backdrop-blur-xl">
-            <HeartPulse className="h-5 w-5" />
+    <div className="relative w-full max-w-[440px] overflow-hidden rounded-[28px] border border-white/85 bg-white/50 p-4 shadow-[0_24px_64px_rgba(20,21,25,0.12),inset_0_1px_1px_rgba(255,255,255,0.95)] backdrop-blur-3xl sm:max-w-[920px] sm:rounded-[34px] sm:p-7">
+      {/* Compact Header */}
+      <div className="relative flex items-center justify-between gap-2 pb-3 sm:border-b sm:border-white/70 sm:pb-4">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/85 bg-white/80 text-[#7C3AED] shadow-card sm:h-10 sm:w-10">
+            <HeartPulse className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h1 className="text-[17px] font-bold tracking-tight text-[#141519] sm:text-[19px]">
+            <div className="flex items-center gap-1.5">
+              <h1 className="truncate text-[16px] font-bold tracking-tight text-[#141519] sm:text-[19px]">
                 ShasthyoArchive
               </h1>
-              <span className="rounded-full border border-white/80 bg-white/65 px-2.5 py-0.5 text-[10px] font-semibold text-[#6D28D9]">
+              <span className="rounded-full border border-white/80 bg-white/70 px-2 py-0.5 text-[9.5px] font-semibold text-[#6D28D9]">
                 Health ID
               </span>
             </div>
-            <p className="truncate text-[11.5px] text-[#4B5563]">
+            <p className="hidden truncate text-[11.5px] text-[#4B5563] sm:block">
               3D clinical telemetry &amp; multi-role healthcare workspace
             </p>
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-2 sm:justify-end">
-          <div className="flex w-full items-center rounded-full border border-white/80 bg-white/55 p-1 backdrop-blur-xl sm:w-auto">
+        <div className="flex items-center gap-2">
+          {/* Desktop Segmented Toggle */}
+          <div className="hidden items-center rounded-full border border-white/80 bg-white/60 p-1 backdrop-blur-xl sm:flex">
             <button
               type="button"
               onClick={() => {
                 setMode('signin');
                 setErrorMsg(null);
               }}
-              className={`flex-1 rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-all sm:flex-initial ${
+              className={`rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-all ${
                 mode === 'signin'
                   ? 'bg-[#141519] text-white shadow-float'
                   : 'text-[#4B5563] hover:text-[#141519]'
@@ -241,7 +240,7 @@ export function AuthPanel({
                 setEmail('');
                 setPassword('');
               }}
-              className={`flex-1 rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-all sm:flex-initial ${
+              className={`rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-all ${
                 mode === 'register'
                   ? 'bg-gradient-to-r from-[#A78BFA] to-[#7C3AED] text-white shadow-violetGlow'
                   : 'text-[#4B5563] hover:text-[#141519]'
@@ -256,7 +255,7 @@ export function AuthPanel({
               type="button"
               onClick={onClose}
               aria-label="Close authentication modal"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/80 bg-white/65 text-[#4B5563] backdrop-blur-xl transition hover:bg-white hover:text-[#141519]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/80 bg-white/70 text-[#4B5563] backdrop-blur-xl transition hover:bg-white hover:text-[#141519] sm:h-9 sm:w-9"
             >
               <X className="h-4 w-4" />
             </button>
@@ -264,11 +263,44 @@ export function AuthPanel({
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="relative mt-4 grid grid-cols-1 gap-4 sm:mt-5 sm:gap-6 lg:grid-cols-[1.12fr_0.88fr]">
+      {/* Mobile Segmented Toggle */}
+      <div className="mb-3.5 flex items-center rounded-full border border-white/85 bg-white/60 p-1 backdrop-blur-xl sm:hidden">
+        <button
+          type="button"
+          onClick={() => {
+            setMode('signin');
+            setErrorMsg(null);
+          }}
+          className={`flex-1 rounded-full py-2 text-[12px] font-semibold transition-all ${
+            mode === 'signin' ? 'bg-[#141519] text-white shadow-float' : 'text-[#4B5563]'
+          }`}
+        >
+          Sign In
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setMode('register');
+            setErrorMsg(null);
+            setEmail('');
+            setPassword('');
+          }}
+          className={`flex-1 rounded-full py-2 text-[12px] font-semibold transition-all ${
+            mode === 'register'
+              ? 'bg-gradient-to-r from-[#A78BFA] to-[#7C3AED] text-white shadow-violetGlow'
+              : 'text-[#4B5563]'
+          }`}
+        >
+          Create Health ID
+        </button>
+      </div>
+
+      {/* Main Responsive Grid */}
+      <div className="relative grid grid-cols-1 gap-4 sm:mt-5 sm:gap-6 lg:grid-cols-[1.12fr_0.88fr]">
         {/* Left: Role Switcher + Form */}
-        <div className="flex flex-col gap-4">
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="flex flex-col gap-3.5">
+          {/* 4-across compact role pills on mobile & desktop */}
+          <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
             {ROLE_CONFIGS.map((role) => {
               const Icon = role.icon;
               const active = selectedRole === role.id;
@@ -277,16 +309,17 @@ export function AuthPanel({
                   key={role.id}
                   type="button"
                   onClick={() => handleRoleSelect(role.id)}
-                  className={`flex items-center justify-center gap-1.5 rounded-2xl border px-2.5 py-2 text-[12px] font-semibold transition-all ${
+                  className={`flex flex-col items-center justify-center gap-1 rounded-2xl border px-1.5 py-2 text-[11px] font-semibold transition-all sm:flex-row sm:gap-1.5 sm:px-2.5 sm:text-[12px] ${
                     active
                       ? 'border-transparent bg-[#141519] text-white shadow-float'
-                      : 'border-white/80 bg-white/55 text-[#374151] backdrop-blur-xl hover:bg-white/85'
+                      : 'border-white/85 bg-white/55 text-[#374151] backdrop-blur-xl hover:bg-white/85'
                   }`}
                 >
                   <Icon
                     className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-[#C4B5FD]' : 'text-[#7C3AED]'}`}
                   />
-                  <span className="truncate">{role.shortLabel}</span>
+                  <span className="truncate sm:hidden">{role.mobileLabel}</span>
+                  <span className="hidden truncate sm:inline">{role.shortLabel}</span>
                 </button>
               );
             })}
@@ -312,7 +345,7 @@ export function AuthPanel({
                           ? 'Popular Diagnostic & Rx'
                           : 'Sabbir Siam'
                     }
-                    className="w-full rounded-2xl border border-white/85 bg-white/60 py-2.5 pl-10 pr-4 text-[13px] text-[#141519] backdrop-blur-xl outline-none transition focus:border-[#9D7BFF] focus:bg-white/90"
+                    className="h-11 w-full rounded-2xl border border-white/85 bg-white/65 pl-10 pr-4 text-[14px] text-[#141519] backdrop-blur-xl outline-none transition focus:border-[#9D7BFF] focus:bg-white/95 sm:text-[13px]"
                   />
                 </div>
               </div>
@@ -330,7 +363,7 @@ export function AuthPanel({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={activeRoleCfg.demoEmail}
-                  className="w-full rounded-2xl border border-white/85 bg-white/60 py-2.5 pl-10 pr-4 text-[13px] text-[#141519] backdrop-blur-xl outline-none transition focus:border-[#9D7BFF] focus:bg-white/90"
+                  className="h-11 w-full rounded-2xl border border-white/85 bg-white/65 pl-10 pr-4 text-[14px] text-[#141519] backdrop-blur-xl outline-none transition focus:border-[#9D7BFF] focus:bg-white/95 sm:text-[13px]"
                 />
               </div>
             </div>
@@ -348,13 +381,13 @@ export function AuthPanel({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full rounded-2xl border border-white/85 bg-white/60 py-2.5 pl-10 pr-10 text-[13px] text-[#141519] backdrop-blur-xl outline-none transition focus:border-[#9D7BFF] focus:bg-white/90"
+                  className="h-11 w-full rounded-2xl border border-white/85 bg-white/65 pl-10 pr-10 text-[14px] text-[#141519] backdrop-blur-xl outline-none transition focus:border-[#9D7BFF] focus:bg-white/95 sm:text-[13px]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#141519]"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#6B7280] hover:text-[#141519]"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -368,14 +401,14 @@ export function AuthPanel({
                   value={specialty}
                   onChange={(e) => setSpecialty(e.target.value)}
                   placeholder="Specialty (e.g. Cardiology)"
-                  className="w-full rounded-2xl border border-white/85 bg-white/60 px-3.5 py-2.5 text-[13px] text-[#141519] backdrop-blur-xl outline-none focus:border-[#9D7BFF]"
+                  className="h-11 w-full rounded-2xl border border-white/85 bg-white/65 px-3.5 text-[14px] text-[#141519] backdrop-blur-xl outline-none focus:border-[#9D7BFF] sm:text-[13px]"
                 />
                 <input
                   type="text"
                   value={licenseNumber}
                   onChange={(e) => setLicenseNumber(e.target.value)}
                   placeholder="BMDC Registration"
-                  className="w-full rounded-2xl border border-white/85 bg-white/60 px-3.5 py-2.5 text-[13px] text-[#141519] backdrop-blur-xl outline-none focus:border-[#9D7BFF]"
+                  className="h-11 w-full rounded-2xl border border-white/85 bg-white/65 px-3.5 text-[14px] text-[#141519] backdrop-blur-xl outline-none focus:border-[#9D7BFF] sm:text-[13px]"
                 />
               </div>
             )}
@@ -387,14 +420,14 @@ export function AuthPanel({
                   value={facilityName}
                   onChange={(e) => setFacilityName(e.target.value)}
                   placeholder="Registered Facility"
-                  className="w-full rounded-2xl border border-white/85 bg-white/60 px-3.5 py-2.5 text-[13px] text-[#141519] backdrop-blur-xl outline-none focus:border-[#9D7BFF]"
+                  className="h-11 w-full rounded-2xl border border-white/85 bg-white/65 px-3.5 text-[14px] text-[#141519] backdrop-blur-xl outline-none focus:border-[#9D7BFF] sm:text-[13px]"
                 />
                 <input
                   type="text"
                   value={licenseNumber}
                   onChange={(e) => setLicenseNumber(e.target.value)}
                   placeholder="DGDA License ID"
-                  className="w-full rounded-2xl border border-white/85 bg-white/60 px-3.5 py-2.5 text-[13px] text-[#141519] backdrop-blur-xl outline-none focus:border-[#9D7BFF]"
+                  className="h-11 w-full rounded-2xl border border-white/85 bg-white/65 px-3.5 text-[14px] text-[#141519] backdrop-blur-xl outline-none focus:border-[#9D7BFF] sm:text-[13px]"
                 />
               </div>
             )}
@@ -403,7 +436,7 @@ export function AuthPanel({
               <select
                 value={bloodType}
                 onChange={(e) => setBloodType(e.target.value)}
-                className="w-full rounded-2xl border border-white/85 bg-white/60 px-3.5 py-2.5 text-[13px] text-[#141519] backdrop-blur-xl outline-none focus:border-[#9D7BFF]"
+                className="h-11 w-full rounded-2xl border border-white/85 bg-white/65 px-3.5 text-[14px] text-[#141519] backdrop-blur-xl outline-none focus:border-[#9D7BFF] sm:text-[13px]"
               >
                 {['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'].map((bg) => (
                   <option key={bg} value={bg}>
@@ -414,13 +447,13 @@ export function AuthPanel({
             )}
 
             {errorMsg && (
-              <div className="rounded-2xl border border-[#F43F5E]/30 bg-[#FFF1F2]/85 px-3.5 py-2 text-[12px] font-medium text-[#BE123C]">
+              <div className="rounded-2xl border border-[#F43F5E]/30 bg-[#FFF1F2]/90 px-3.5 py-2 text-[12px] font-medium text-[#BE123C]">
                 {errorMsg}
               </div>
             )}
 
             {successMsg && (
-              <div className="flex items-center gap-2 rounded-2xl border border-[#10B981]/30 bg-[#ECFDF5]/85 px-3.5 py-2 text-[12px] font-medium text-[#047857]">
+              <div className="flex items-center gap-2 rounded-2xl border border-[#10B981]/30 bg-[#ECFDF5]/90 px-3.5 py-2 text-[12px] font-medium text-[#047857]">
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
                 <span>{successMsg}</span>
               </div>
@@ -429,7 +462,7 @@ export function AuthPanel({
             <button
               type="submit"
               disabled={loading || demoLoadingRole !== null}
-              className="mt-1 flex w-full items-center justify-center gap-2 rounded-full bg-[#141519] px-5 py-3 text-[13px] font-semibold text-white shadow-float transition hover:bg-[#23252C] disabled:opacity-60"
+              className="mt-1 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#141519] px-5 text-[13.5px] font-semibold text-white shadow-float transition active:scale-[0.99] hover:bg-[#23252C] disabled:opacity-60"
             >
               {loading ? (
                 <>
@@ -450,8 +483,44 @@ export function AuthPanel({
           </form>
         </div>
 
-        {/* Right: Quick Role Access (3D Liquid Glass Panel) */}
-        <div className="flex flex-col justify-between gap-3 rounded-[24px] border border-white/85 bg-white/40 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9)] backdrop-blur-2xl">
+        {/* Mobile Compact 1-Tap Role Access Grid */}
+        <div className="rounded-[22px] border border-white/80 bg-white/40 p-3 backdrop-blur-2xl sm:hidden">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 text-[11.5px] font-bold text-[#141519]">
+              <KeyRound className="h-3.5 w-3.5 text-[#7C3AED]" />
+              1-Tap Demo Access
+            </span>
+            <span className="text-[10px] font-semibold text-[#059669]">Live DB</span>
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            {ROLE_CONFIGS.map((cfg) => {
+              const Icon = cfg.icon;
+              const isThisLoading = demoLoadingRole === cfg.id;
+              return (
+                <button
+                  key={cfg.id}
+                  type="button"
+                  disabled={loading || demoLoadingRole !== null}
+                  onClick={() => handleDemoQuickSignIn(cfg)}
+                  className="flex items-center justify-between gap-1.5 rounded-xl border border-white/85 bg-white/70 px-2.5 py-2 text-left active:scale-[0.98] disabled:opacity-60"
+                >
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <Icon className="h-3.5 w-3.5 shrink-0 text-[#7C3AED]" />
+                    <span className="truncate text-[11.5px] font-semibold text-[#141519]">
+                      {cfg.mobileLabel}
+                    </span>
+                  </span>
+                  <span className="rounded-full bg-[#141519] px-2 py-0.5 text-[9.5px] font-semibold text-white">
+                    {isThisLoading ? '…' : 'Go'}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Desktop Quick Role Access Panel */}
+        <div className="hidden flex-col justify-between gap-3 rounded-[24px] border border-white/85 bg-white/40 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9)] backdrop-blur-2xl sm:flex">
           <div>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
@@ -466,7 +535,7 @@ export function AuthPanel({
               1-click sign in with seeded role accounts.
             </p>
 
-            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
+            <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-1">
               {ROLE_CONFIGS.map((cfg) => {
                 const Icon = cfg.icon;
                 const isThisLoading = demoLoadingRole === cfg.id;
@@ -498,7 +567,7 @@ export function AuthPanel({
                           <span className="truncate text-[12px] font-bold text-[#141519]">
                             {cfg.label}
                           </span>
-                          <span className="hidden rounded-full bg-white/80 px-1.5 py-0.5 text-[9px] font-semibold text-[#6B7280] sm:inline-block">
+                          <span className="rounded-full bg-white/80 px-1.5 py-0.5 text-[9px] font-semibold text-[#6B7280]">
                             {cfg.badge}
                           </span>
                         </div>
@@ -541,19 +610,15 @@ export function AuthPanel({
   }
 
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#ECEEF3] p-3 sm:p-6">
+    <div className="relative flex min-h-screen w-full items-center justify-center overflow-x-hidden bg-[#ECEEF3] p-3 sm:p-6">
       {/* 3D Liquid Glass Ambient Depth Orbs */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-gradient-to-br from-[#A78BFA]/45 via-[#C4B5FD]/30 to-transparent blur-3xl"
+        className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-gradient-to-br from-[#A78BFA]/45 via-[#C4B5FD]/30 to-transparent blur-3xl sm:h-80 sm:w-80"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-28 -right-20 h-96 w-96 rounded-full bg-gradient-to-tl from-[#7C3AED]/30 via-[#93C5FD]/30 to-transparent blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/3 h-64 w-64 -translate-x-1/2 rounded-full bg-white/70 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 -right-20 h-80 w-80 rounded-full bg-gradient-to-tl from-[#7C3AED]/30 via-[#93C5FD]/30 to-transparent blur-3xl sm:h-96 sm:w-96"
       />
       {cardBody}
     </div>
