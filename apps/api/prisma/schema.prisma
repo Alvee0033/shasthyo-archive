@@ -1,0 +1,172 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PATIENT
+  DOCTOR
+  PHARMACY
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum InquiryStatus {
+  PENDING
+  IN_STOCK
+  OUT_OF_STOCK
+}
+
+model User {
+  id                String         @id @default(cuid())
+  email             String         @unique
+  passwordHash      String
+  name              String
+  role              Role           @default(PATIENT)
+  healthId          String?        @unique
+  status            UserStatus     @default(ACTIVE)
+  bloodType         String?
+  heightCm          Float?
+  weightKg          Float?
+  allergies         String?
+  chronicConditions String?
+  medicalHistory    String?
+  emergencyContact  String?
+  location          String?
+  phone             String?
+  avatarUrl         String?
+  createdAt         DateTime       @default(now())
+
+  organMetrics      OrganMetric[]
+  testPlanItems     TestPlanItem[]
+  doctorProfile     DoctorProfile?
+}
+
+model DoctorProfile {
+  id             String  @id @default(cuid())
+  userId         String? @unique
+  user           User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name           String
+  specialty      String
+  qualification  String
+  experience     String
+  hospital       String
+  chamberAddress String
+  hours          String
+  phone          String
+  lat            Float
+  lng            Float
+  verified       Boolean @default(false)
+  suspended      Boolean @default(false)
+  rating         Float   @default(4.8)
+  reviews        Int     @default(0)
+}
+
+model Facility {
+  id          String  @id @default(cuid())
+  name        String
+  type        String
+  address     String
+  hours       String
+  phone       String
+  lat         Float
+  lng         Float
+  openNow     Boolean @default(true)
+  waitMinutes Int     @default(15)
+  verified    Boolean @default(true)
+  suspended   Boolean @default(false)
+}
+
+model OrganMetric {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organId    String
+  biomarker  String
+  value      String
+  unit       String
+  delta      String?
+  trend      String?
+  status     String
+  note       String?
+  recordedAt DateTime @default(now())
+}
+
+model TestPlanItem {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  category  String
+  schedule  String
+  progress  Int      @default(0)
+  status    String
+  note      String?
+  organId   String?
+  createdAt DateTime @default(now())
+}
+
+model MedicineInquiry {
+  id           String        @id @default(cuid())
+  patientName  String
+  medicineName String
+  pharmacyName String
+  status       InquiryStatus @default(PENDING)
+  createdAt    DateTime      @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorEmail String
+  actorRole  String
+  action     String
+  target     String
+  createdAt  DateTime @default(now())
+}
+
+model Appointment {
+  id        String   @id @default(cuid())
+  patient   String
+  healthId  String
+  time      String
+  hourSlot  String
+  dayOffset Int      @default(0)
+  type      String
+  vitals    String
+  stage     String   @default("waiting")
+  status    String   @default("Waiting")
+  createdAt DateTime @default(now())
+}
+
+model MedicineItem {
+  id        String   @id @default(cuid())
+  name      String
+  category  String
+  stock     Int      @default(0)
+  priceBdt  Int      @default(120)
+  status    String   @default("In Stock")
+  updatedAt DateTime @updatedAt
+}
+
+model SpecialtyCategory {
+  id          String @id @default(cuid())
+  name        String @unique
+  description String @default("Verified medical specialty")
+}
+
+model LocationArea {
+  id       String @id @default(cuid())
+  city     String
+  district String
+  area     String
+  lat      Float
+  lng      Float
+}
