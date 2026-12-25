@@ -545,6 +545,13 @@ export function AnatomyViewer3D({
           'radial-gradient(ellipse 68% 66% at 50% 46%, rgba(255,255,255,0.92) 0%, rgba(242,244,248,0.68) 46%, rgba(236,238,243,0) 82%)',
       }}
     >
+      {/* Instant Visual Preview while WebGL GLB hydrates */}
+      <img
+        src={sex === 'male' ? '/anatomy-male.jpg' : '/anatomy-female.jpg'}
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full object-contain opacity-25 mix-blend-multiply"
+      />
       <Canvas
         dpr={[1, 1.5]}
         camera={{ position: fullView.pos, fov: 35, near: 0.05, far: 30 }}
@@ -866,4 +873,3 @@ export function AnatomyViewer3D({
 }
 
 useGLTF.preload('/models/anatomy-male.glb', false, true);
-useGLTF.preload('/models/anatomy-female.glb', false, true);

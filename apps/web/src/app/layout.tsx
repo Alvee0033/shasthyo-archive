@@ -22,6 +22,14 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={plusJakarta.variable}>
+      <head>
+        <link
+          rel="preload"
+          href="/models/anatomy-male.glb"
+          as="fetch"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className="font-sans bg-[#ECEEF3] text-[#141519] antialiased selection:bg-[#9D7BFF]/20">
         {children}
       </body>
